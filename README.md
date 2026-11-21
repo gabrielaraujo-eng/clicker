@@ -2,50 +2,106 @@
 
 ![Banner de Clicker](./assets/clicker-banner.png)
 
-> Minere cristais, compre construções, evolua ferramentas e transforme cliques em uma operação automatizada.
+> jogo incremental de mineração de cristais, criado por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
+
+<p align="center">
+  <a href="https://gabrielaraujo-eng.github.io/clicker/">
+    <img src="./assets/clicker-banner.png" alt="Banner de Clicker" width="100%" />
+  </a>
+</p>
+
+<p align="center"><strong><a href="https://gabrielaraujo-eng.github.io/clicker/">▶ Jogar Clicker</a></strong></p>
+
+**Clicker** transforma cliques em uma operação de mineração. Extraia cristais, compre construções, use habilidades, renasça para obter essências e aumente a produção automática.
 
 ## Jogar
 
-**[Abrir Clicker no navegador](https://gabrielaraujo-eng.github.io/clicker/)**
+- **[Abrir a versão publicada](<https://gabrielaraujo-eng.github.io/clicker/>)**
+- **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/clicker)**
+- **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão publicada fica na raiz deste repositório e é disponibilizada pelo GitHub Pages.
+A versão atual identificada neste repositório é **2.0** e permanece na raiz do projeto.
 
-## Versão atual
+## O que foi melhorado nesta separação
 
-A versão atual identificada no catálogo é **2.0**. As versões históricas permanecem separadas em [`versoes-antigas/`](./versoes-antigas/) quando disponíveis, sem substituir o jogo atual.
+Esta versão foi organizada como um projeto independente a partir do jogo publicado, mantendo a versão atual na raiz e o histórico em pastas próprias. Além da documentação própria, foram ajustados:
 
-## Sobre o jogo
+- título, descrição, autoria e URL canônica para o novo repositório;
+- metadados de tema e compartilhamento para navegadores e redes sociais;
+- documentação de controles, compatibilidade e arquitetura;
+- workflow preparado para publicação no GitHub Pages;
+- banner e favicon próprios do jogo;
+- remoção dos arquivos de coleta de dados e dos backups técnicos.
 
-Minere cristais, compre construções, evolua ferramentas e transforme cliques em uma operação automatizada. O projeto foi separado do Arcade Gabriel para manter uma cópia independente, fácil de jogar, consultar e preservar.
+**Clicker** preserva as funcionalidades centrais do jogo: O projeto preserva mineração manual e automática, construções, melhorias, habilidades, renascimento, essências, câmera 3D e progressão incremental.
 
-## Controles e como jogar
+## Controles
 
-- Abra o link acima e use as instruções exibidas na tela inicial.
-- O jogo funciona diretamente no navegador, sem instalação.
-- Em telas menores, use os controles touch quando o jogo oferecer essa opção.
+| Ação | Teclado e mouse | Touch |
+| --- | --- | --- |
+| Minerar cristal | clicar no cristal | tocar no cristal |
+| Girar o cenário | arrastar | arrastar na tela |
+| Aproximar ou afastar | rolar o mouse | gesto de pinça quando disponível |
+| Minerar rapidamente | `Espaço` | botão de mineração |
+| Habilidades | `Q`, `W` e `E` | botões da interface |
+| Comprar construções | teclas `1` a `8` ou botões | tocar no item |
+
+O ciclo de renascimento reinicia cristais, construções e melhorias e concede essências, que aumentam a produção futura.
 
 ## Rodar localmente
 
-Sirva esta pasta por HTTP para que scripts, módulos e recursos carreguem corretamente:
+O projeto não precisa de build nem de dependências instaladas. Sirva a pasta por HTTP para que os recursos do navegador funcionem normalmente:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Depois abra <http://localhost:8000>.
+Depois abra <http://localhost:8000>. Também é possível usar qualquer servidor estático, como o Live Server do VS Code. Abrir o arquivo diretamente com `file://` pode limitar alguns recursos do navegador.
 
-## SEO e identidade visual
+## Stack
 
-A página inclui título e descrição específicos, URL canônica, Open Graph, Twitter Card, `robots.txt`, sitemap, favicon e banner próprios deste jogo.
+- HTML, CSS e JavaScript client-side; [Three.js r128](https://threejs.org/) para o cristal e o cenário 3D; armazenamento local quando oferecido pelo jogo.
+- Interface, regras e fluxo principal executados no cliente;
+- workflow do GitHub Actions preparado para o GitHub Pages.
 
-## Privacidade
+Não há backend próprio neste repositório.
 
-Este repositório não inclui o bloco de coleta de atividade, ranking ou envio de estatísticas para serviços externos. O progresso local que o jogo eventualmente oferecer permanece no navegador.
+## Estrutura
 
-## Histórico
+```text
+.
+├── index.html                 # versão atual do jogo
+├── assets/                    # banner e favicon do projeto
+├── versoes-antigas/           # versões históricas preservadas
+├── README.md                  # documentação do projeto
+└── .github/workflows/pages.yml # publicação no GitHub Pages
+```
 
-As versões antigas estão em pastas próprias dentro de [`versoes-antigas/`](./versoes-antigas/), preservadas para comparação e memória do desenvolvimento.
+## Privacidade e dados locais
+
+O jogo não envia cliques, progresso ou dados pessoais para serviços externos. O progresso que o jogo salvar fica no armazenamento local do navegador. O repositório não contém o bloco de coleta de atividade, ranking ou envio de estatísticas que existia em versões anteriores.
+
+## Roadmap
+
+- separar CSS e JavaScript em módulos menores sem alterar a experiência atual;
+- adicionar testes de fumaça para a abertura e o fluxo principal;
+- revisar o carregamento das dependências CDN e oferecer uma estratégia offline;
+- melhorar acessibilidade de menus, diálogos e indicadores da interface;
+- adicionar uma página de changelog para as próximas versões.
+
+## Projetos relacionados
+
+- [Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/) · [abrir arcade](https://gabriel-lucio-arcade-c27ec.web.app/)
+- [Portfólio de projetos](https://github.com/gabrielaraujo-eng/projetos)
+
 
 ## Créditos
 
-Criado por **Gabriel Lúcio de Araújo**.
+Criado por **Gabriel Lúcio de Araújo**. A versão publicada neste repositório é a referência atual desta separação. Os créditos e links do autor também estão disponíveis dentro do jogo quando aplicável.
+
+## Histórico de versões
+
+As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./versoes-antigas/), cada uma em sua própria pasta. A versão atual permanece na raiz e continua sendo a referência publicada.
+
+- `clicker1.0`
+- `clicker1.1`
