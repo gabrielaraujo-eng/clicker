@@ -51,7 +51,9 @@ function fmt(n) {
   return n.toFixed(2).replace('.', ',') + ' ' + UNITS[i];
 }
 function fmtTime(s) { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}h ${m}min` : m ? `${m}min ${s % 60}s` : `${s}s`; }
-function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('#toasts').append(t); setTimeout(() => t.remove(), 4000); }
+let liveTimer;
+function announce(msg) { const e = $('#game-status'); if (!e) return; clearTimeout(liveTimer); liveTimer = setTimeout(() => { e.textContent = ''; requestAnimationFrame(() => { e.textContent = msg; }); }, 120); }
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('#toasts').append(t); announce(msg); setTimeout(() => t.remove(), 4000); }
 function put(id, key, html) { const e = $('#' + id); if (e._k !== key) { e._k = key; e.innerHTML = html; } }
 const accent = () => getComputedStyle(document.body).getPropertyValue('--teal').trim();
 
@@ -145,10 +147,11 @@ function mine(x, y) {
   floatText((crit ? 'CRÍTICO ' : '') + '+' + fmt(p), x + Math.random() * 40 - 20, y, crit);
   burst(x, y, crit ? 28 : 8, crit ? '#ffb84d' : accent());
   beep(300 + Math.min(combo, 100) * 6 + (crit ? 250 : 0), .06, crit ? 'square' : 'triangle');
-  render();
+  render(); announce(`${crit ? 'Crítico. ' : ''}Cristal minerado: ${fmt(p)}. Banco: ${fmt(S.c)}.`);
 }
 $('#crystal').addEventListener('click', e => { if (e.detail) mine(e.clientX, e.clientY); });
 function crystalPos() { const r = $('#stage').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .45]; }
+$('#mine-accessible').addEventListener('click', () => { const [x, y] = crystalPos(); mine(x, y); });
 
 function buyGen(i) {
   const n = buyAmt === 'max' ? maxN(i) : buyAmt;
@@ -237,6 +240,7 @@ function render() {
   document.body.dataset.zone = z;
   $('#bank').textContent = fmt(S.c); $('#cps').textContent = fmt(cps()); $('#gems').textContent = S.g;
   $('#clickPow').textContent = fmt(clickPow() * comboMult());
+  $('#accessible-state').textContent = `Cristais: ${fmt(S.c)} · produção: ${fmt(cps())} por segundo · combo: ${Math.floor(combo)}`;
   $('#combo').style.width = Math.min(combo, 100) + '%';
   $('#comboTxt').textContent = combo >= 2 ? `Combo ${Math.floor(combo)} · cliques x${comboMult().toFixed(2)}` : 'Clique rápido para criar combo';
   $('#zone').textContent = ZONES[z][0] + (ZONES[z][2] > 1 ? ` · produção x${ZONES[z][2]}` : '');
