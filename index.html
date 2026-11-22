@@ -36,10 +36,15 @@
   <div class="sub"><span id="cps">0</span> por segundo · <span title="Gemas: vêm de críticos, missões e cristais raros">🔮 <b id="gems">0</b></span></div>
 </header>
 <div id="buffs" aria-live="polite"></div>
+<div id="game-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <main>
   <section id="mine" aria-label="Mina">
-    <div id="stage"><canvas id="gl"></canvas><button id="crystal" class="sr" aria-label="Minerar cristal (ou use a barra de espaço)"></button><span class="tip">Clique no cristal · arraste para girar · role para zoom</span></div>
+    <div id="stage" aria-label="Visualização decorativa da mina; use os controles acessíveis abaixo para jogar"><canvas id="gl" aria-hidden="true"></canvas><button id="crystal" class="sr" aria-hidden="true" tabindex="-1"></button><span class="tip">Clique no cristal · arraste para girar · role para zoom</span></div>
+    <div class="accessible-controls" aria-label="Controles acessíveis da mineração">
+      <button id="mine-accessible" class="btn" type="button">Minerar cristal</button>
+      <p id="accessible-state" class="muted">Cristais: 0 · produção: 0 por segundo · combo: 0</p>
+    </div>
     <p class="hint"><b id="clickPow">1</b> por clique · barra de espaço também minera</p>
     <div class="bar"><i id="combo"></i></div>
     <p class="muted" id="comboTxt"></p>

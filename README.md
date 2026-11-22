@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/clicker)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual identificada neste repositório é **2.2** e permanece na raiz do projeto.
+A versão atual identificada neste repositório é **2.3** e permanece na raiz do projeto.
 
 ## O que foi melhorado nesta separação
 
@@ -36,6 +36,8 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 Na versão **2.1**, a importação e o carregamento de saves validam a versão, o schema, os tipos, os limites numéricos e as listas de progresso antes de aplicar os dados. Saves antigos sem versão passam por uma migração explícita; um backup do último save válido é mantido no armazenamento local para recuperação quando o save principal estiver corrompido.
 
 Na versão **2.2**, o Three.js r128 é carregado com integridade Subresource Integrity (SRI), `crossorigin` e uma cópia local em [`vendor/three.r128.min.js`](./vendor/three.r128.min.js). Se o CDN falhar ou o recurso não passar na verificação, o jogo tenta automaticamente a cópia local e mostra uma mensagem recuperável se ambas as fontes estiverem indisponíveis.
+
+Na versão **2.3**, o canvas 3D permanece como visualização, mas a mineração também pode ser operada pelo botão DOM **Minerar cristal**. O estado textual do banco, produção e combo fica sempre disponível, e eventos importantes são anunciados em uma região `aria-live`.
 
 ## Controles
 
@@ -72,7 +74,7 @@ Não há backend próprio neste repositório.
 
 ```text
 .
-├── index.html                 # versão atual do jogo (2.2)
+├── index.html                 # versão atual do jogo (2.3)
 ├── assets/                    # banner e favicon do projeto
 ├── vendor/                   # dependências locais de fallback
 ├── versoes-antigas/           # versões históricas preservadas
@@ -115,3 +117,5 @@ As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./vers
 - **2.1** — validação e normalização de saves, migração explícita e backup do último save válido.
 - `clicker2.1` — versão preservada antes do fallback do Three.js.
 - **2.2** — SRI no CDN, fallback local do Three.js e estado de erro recuperável.
+- `clicker2.2` — versão preservada antes da alternativa acessível ao gameplay.
+- **2.3** — controle DOM de mineração, estado textual persistente e anúncios `aria-live`.
