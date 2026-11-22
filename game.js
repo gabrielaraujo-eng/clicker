@@ -1,6 +1,7 @@
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const KEY = 'minaDeCristais_v2';
+const KEY = 'minaDeCristais_v2', BACKUP_KEY = KEY + '_backup', SAVE_VERSION = 2;
+const MAX_VALUE = 1e100, MAX_INT = 1e9, MAX_TIMESTAMP = 8640000000000000;
 
 /* ---------- Dados ---------- */
 const GENS = [
@@ -37,7 +38,7 @@ UPS.push({ id: 't0', n: 'Toque Ressonante', d: 'Cada clique rende +3% da produç
 GENS.forEach((g, gi) => TIERS.forEach((t, ti) => UPS.push({ id: `b${gi}_${ti}`, n: `${g[0]} ${t}`, d: `${g[0]} produz o dobro`, cost: g[2] * TMULT[ti], ok: s => s.owned[gi] >= TREQ[ti], gen: gi, icon: g[1] })));
 
 /* ---------- Estado ---------- */
-const fresh = () => ({ c: 0, run: 0, total: 0, clicks: 0, owned: GENS.map(() => 0), ups: [], ach: [], ess: 0, rebirths: 0, golden: 0, best: 0,
+const fresh = () => ({ version: SAVE_VERSION, c: 0, run: 0, total: 0, clicks: 0, owned: GENS.map(() => 0), ups: [], ach: [], ess: 0, rebirths: 0, golden: 0, best: 0,
   crits: 0, maxCombo: 0, maxZone: 0, g: 0, tal: {}, sk: { boom: { l: 1, r: 0 }, heat: { l: 1, r: 0 }, rage: { l: 1, r: 0 } }, q: [], mdone: 0, sound: true,
   t0: Date.now(), last: Date.now() });
 let S = fresh(), buffs = [], buyAmt = 1, upKey = '', combo = 0, lastClick = 0, autoAcc = 0, tab = 'ups';
@@ -306,10 +307,84 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- Opções e save ---------- */
-function load(raw) { S = Object.assign(fresh(), JSON.parse(raw)); while (S.owned.length < GENS.length) S.owned.push(0); }
+function isRecord(value) { return value && typeof value === 'object' && !Array.isArray(value); }
+function numberField(source, key, fallback, min, max, integer = false) {
+  if (source[key] === undefined) return fallback;
+  if (typeof source[key] !== 'number' || !Number.isFinite(source[key]) || source[key] < min || source[key] > max) throw new Error(`Campo inválido: ${key}`);
+  return integer ? Math.floor(source[key]) : source[key];
+}
+function arrayNumbers(source, key, length, max) {
+  if (source[key] === undefined) return fresh()[key];
+  if (!Array.isArray(source[key]) || source[key].length !== length) throw new Error(`Lista inválida: ${key}`);
+  return source[key].map((value, i) => {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > max) throw new Error(`Item inválido: ${key}[${i}]`);
+    return value;
+  });
+}
+function migrateSave(raw) {
+  if (!isRecord(raw)) throw new Error('Save não é um objeto');
+  const version = raw.version === undefined ? 1 : raw.version;
+  if (version === 1) return { ...raw, version: SAVE_VERSION };
+  if (version === SAVE_VERSION) return raw;
+  throw new Error('Versão de save não suportada');
+}
+function normalizeSave(raw) {
+  const source = migrateSave(raw), base = fresh(), out = { ...base };
+  const values = [['c', 0, MAX_VALUE], ['run', 0, MAX_VALUE], ['total', 0, MAX_VALUE], ['best', 0, MAX_VALUE], ['clicks', 0, MAX_INT, true],
+    ['ess', 0, MAX_INT, true], ['rebirths', 0, MAX_INT, true], ['golden', 0, MAX_INT, true], ['crits', 0, MAX_INT, true], ['maxCombo', 0, MAX_INT, true],
+    ['maxZone', 0, ZONES.length - 1, true], ['g', 0, MAX_INT, true], ['mdone', 0, MAX_INT, true]];
+  values.forEach(([key, min, max, integer]) => { out[key] = numberField(source, key, base[key], min, max, integer); });
+  out.owned = arrayNumbers(source, 'owned', GENS.length, MAX_INT);
+  for (const key of ['ups', 'ach']) {
+    if (source[key] === undefined) continue;
+    if (!Array.isArray(source[key]) || source[key].length > MAX_INT) throw new Error(`Lista inválida: ${key}`);
+    const valid = key === 'ups' ? new Set(UPS.map(u => u.id)) : new Set(ACH.map((_, i) => i));
+    const unique = new Set(source[key]);
+    if (unique.size !== source[key].length || source[key].some(value => !valid.has(value))) throw new Error(`Itens inválidos: ${key}`);
+    out[key] = [...source[key]];
+  }
+  if (source.tal !== undefined) {
+    if (!isRecord(source.tal)) throw new Error('Talentos inválidos');
+    out.tal = {};
+    TAL.forEach(([id, , , , , max]) => { out.tal[id] = numberField(source.tal, id, 0, 0, max, true); });
+    if (Object.keys(source.tal).some(id => !TAL.some(t => t[0] === id))) throw new Error('Talento desconhecido');
+  }
+  if (source.sk !== undefined) {
+    if (!isRecord(source.sk)) throw new Error('Habilidades inválidas');
+    out.sk = {};
+    SK.forEach(([key]) => {
+      const skill = source.sk[key] === undefined ? base.sk[key] : source.sk[key];
+      if (!isRecord(skill)) throw new Error(`Habilidade inválida: ${key}`);
+      out.sk[key] = { l: numberField(skill, 'l', 1, 1, MAX_INT, true), r: numberField(skill, 'r', 0, 0, MAX_TIMESTAMP) };
+    });
+    if (Object.keys(source.sk).some(key => !SK.some(s => s[0] === key))) throw new Error('Habilidade desconhecida');
+  }
+  if (source.q !== undefined) {
+    if (!Array.isArray(source.q) || source.q.length > 3) throw new Error('Missões inválidas');
+    out.q = source.q.map(q => {
+      if (!isRecord(q) || !QT[q.k]) throw new Error('Missão inválida');
+      const n = numberField(q, 'n', 1, 1, MAX_VALUE), p = numberField(q, 'p', 0, 0, n);
+      return { k: q.k, n, p };
+    });
+    if (new Set(out.q.map(q => q.k)).size !== out.q.length) throw new Error('Missões duplicadas');
+  }
+  out.sound = source.sound === undefined ? base.sound : source.sound;
+  if (typeof out.sound !== 'boolean') throw new Error('Som inválido');
+  out.t0 = numberField(source, 't0', base.t0, 0, MAX_TIMESTAMP, true);
+  out.last = numberField(source, 'last', base.last, 0, MAX_TIMESTAMP, true);
+  out.version = SAVE_VERSION;
+  return out;
+}
+function decodeSave(raw) { return normalizeSave(JSON.parse(raw)); }
+function load(raw) { S = decodeSave(raw); }
 function save(silent) {
   S.last = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(S)); if (!silent) toast('Jogo salvo.'); } catch (e) { toast('Não foi possível salvar neste navegador.'); }
+  try {
+    const payload = JSON.stringify(normalizeSave(S)), previous = localStorage.getItem(KEY);
+    if (previous) { try { decodeSave(previous); localStorage.setItem(BACKUP_KEY, previous); } catch (e) {} }
+    localStorage.setItem(KEY, payload); S = decodeSave(payload);
+    if (!silent) toast('Jogo salvo.');
+  } catch (e) { toast('Não foi possível salvar: dados inválidos ou armazenamento indisponível.'); }
 }
 $('#save').onclick = () => save();
 $('#rebirth').onclick = rebirth;
@@ -317,7 +392,7 @@ $('#snd').onclick = () => { S.sound = !S.sound; render(); };
 $('#export').onclick = () => { save(true); prompt('Copie seu save:', btoa(unescape(encodeURIComponent(JSON.stringify(S))))); };
 $('#import').onclick = () => {
   const t = prompt('Cole seu save:'); if (!t) return;
-  try { load(decodeURIComponent(escape(atob(t.trim())))); upKey = ''; save(true); render(); toast('Save importado!'); }
+  try { const imported = decodeSave(decodeURIComponent(escape(atob(t.trim())))); S = imported; upKey = ''; save(true); render(); toast('Save importado e validado!'); }
   catch (e) { toast('Save inválido. Confira se copiou o texto inteiro.'); }
 };
 $('#reset').onclick = () => {
@@ -326,7 +401,16 @@ $('#reset').onclick = () => {
 };
 
 /* ---------- Início ---------- */
-try { const raw = localStorage.getItem(KEY); if (raw) load(raw); } catch (e) {}
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) load(raw);
+} catch (e) {
+  try {
+    const backup = localStorage.getItem(BACKUP_KEY);
+    if (backup) { load(backup); toast('Save principal inválido; último save válido restaurado.'); }
+    else toast('Save inválido; um novo progresso foi iniciado.');
+  } catch (backupError) { toast('Save inválido; um novo progresso foi iniciado.'); }
+}
 while (S.q.length < 3) S.q.push(newQ(S.q));
 const away = Math.min((Date.now() - S.last) / 1000, 8 * 3600);
 if (away > 60 && cps() > 0) {

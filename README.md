@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/clicker)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual identificada neste repositório é **2.0** e permanece na raiz do projeto.
+A versão atual identificada neste repositório é **2.1** e permanece na raiz do projeto.
 
 ## O que foi melhorado nesta separação
 
@@ -31,7 +31,9 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 - banner e favicon próprios do jogo;
 - remoção dos arquivos de coleta de dados e dos backups técnicos.
 
-**Clicker** preserva as funcionalidades centrais do jogo: O projeto preserva mineração manual e automática, construções, melhorias, habilidades, renascimento, essências, câmera 3D e progressão incremental.
+**Clicker** preserva as funcionalidades centrais do jogo: mineração manual e automática, construções, melhorias, habilidades, renascimento, essências, câmera 3D e progressão incremental.
+
+Na versão **2.1**, a importação e o carregamento de saves validam a versão, o schema, os tipos, os limites numéricos e as listas de progresso antes de aplicar os dados. Saves antigos sem versão passam por uma migração explícita; um backup do último save válido é mantido no armazenamento local para recuperação quando o save principal estiver corrompido.
 
 ## Controles
 
@@ -68,7 +70,7 @@ Não há backend próprio neste repositório.
 
 ```text
 .
-├── index.html                 # versão atual do jogo
+├── index.html                 # versão atual do jogo (2.1)
 ├── assets/                    # banner e favicon do projeto
 ├── versoes-antigas/           # versões históricas preservadas
 ├── README.md                  # documentação do projeto
@@ -106,3 +108,5 @@ As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./vers
 
 - `clicker1.0`
 - `clicker1.1`
+- `clicker2.0` — versão preservada antes da validação de saves.
+- **2.1** — validação e normalização de saves, migração explícita e backup do último save válido.
