@@ -432,7 +432,9 @@ function pulse(c) { kick = c ? 1.7 : 1; }
   const gl = $('#gl'), st = $('#stage');
   if (!window.THREE) {
     gl.addEventListener('pointerdown', e => mine(e.clientX, e.clientY));
-    st.insertAdjacentHTML('beforeend', '<p class="muted" style="position:absolute;top:42%;width:100%;margin:0">Biblioteca 3D indisponível (sem internet?). Clique aqui para minerar.</p>');
+    const error = document.createElement('div'); error.className = 'three-error'; error.setAttribute('role', 'status');
+    error.innerHTML = '<strong>Cena 3D indisponível</strong><span>Você ainda pode minerar nesta tela.</span><button type="button">Tentar carregar novamente</button>';
+    error.querySelector('button').onclick = () => location.reload(); st.append(error);
     return;
   }
   const T = THREE, R = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
