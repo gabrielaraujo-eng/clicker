@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const KEY = 'minaDeCristais_v2', BACKUP_KEY = KEY + '_backup', SAVE_VERSION = 2;
 const MAX_VALUE = 1e100, MAX_INT = 1e9, MAX_TIMESTAMP = 8640000000000000;
+const MAX_OFFLINE_SECONDS = 8 * 3600;
 
 /* ---------- Dados ---------- */
 const GENS = [
@@ -381,6 +382,13 @@ function normalizeSave(raw) {
 }
 function decodeSave(raw) { return normalizeSave(JSON.parse(raw)); }
 function load(raw) { S = decodeSave(raw); }
+function offlineElapsedSeconds(now, last) {
+  if (!Number.isFinite(now) || !Number.isFinite(last) || now < last) {
+    return { seconds: 0, clockRollback: true, capped: false };
+  }
+  const raw = (now - last) / 1000;
+  return { seconds: Math.min(raw, MAX_OFFLINE_SECONDS), clockRollback: false, capped: raw > MAX_OFFLINE_SECONDS };
+}
 function save(silent) {
   S.last = Date.now();
   try {
@@ -416,12 +424,19 @@ try {
   } catch (backupError) { toast('Save inválido; um novo progresso foi iniciado.'); }
 }
 while (S.q.length < 3) S.q.push(newQ(S.q));
-const away = Math.min((Date.now() - S.last) / 1000, 8 * 3600);
-if (away > 60 && cps() > 0) {
-  const g = cps() * away * (.5 + .1 * tl('mem')); gain(g);
-  toast(`Bem-vindo de volta! Seus mineradores trabalharam ${fmtTime(away)} e geraram ${fmt(g)} cristais.`);
+const now = Date.now(), offline = offlineElapsedSeconds(now, S.last);
+if (offline.clockRollback) {
+  toast('O relógio do dispositivo parece ter recuado; nenhum ganho offline foi aplicado.');
+} else {
+  if (offline.seconds > 60 && cps() > 0) {
+    const g = cps() * offline.seconds * (.5 + .1 * tl('mem')); gain(g);
+    const limitNote = offline.capped ? ' O período considerado foi limitado a 8 horas.' : '';
+    toast(`Bem-vindo de volta! Seus mineradores trabalharam ${fmtTime(offline.seconds)} e geraram ${fmt(g)} cristais.${limitNote}`);
+  } else if (offline.capped) {
+    toast('O ganho offline foi limitado a 8 horas para proteger o progresso.');
+  }
 }
-S.last = Date.now();
+S.last = now;
 setInterval(tick, 100);
 setInterval(() => save(true), 15000);
 addEventListener('beforeunload', () => save(true));
