@@ -16,6 +16,14 @@
 
 **Clicker** transforma cliques em uma operação de mineração. Extraia cristais, compre construções, use habilidades, renasça para obter essências e aumente a produção automática.
 
+## Jogar
+
+- **[Abrir a versão publicada](<https://gabrielaraujo-eng.github.io/clicker/>)**
+- **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/clicker)**
+- **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
+
+A versão atual identificada neste repositório é **2.3** e permanece na raiz do projeto.
+
 ## O que foi melhorado nesta separação
 
 Esta versão foi organizada como um projeto independente a partir do jogo publicado, mantendo a versão atual na raiz e o histórico em pastas próprias. Além da documentação própria, foram ajustados:
