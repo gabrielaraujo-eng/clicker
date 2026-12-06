@@ -1,6 +1,7 @@
 # Clicker
 
 > jogo incremental de mineração de cristais, criado por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
+![Repository Size](https://img.shields.io/github/repo-size/gabrielaraujo-eng/clicker)
 
 <p align="center">
   <a href="https://gabrielaraujo-eng.github.io/clicker/">
