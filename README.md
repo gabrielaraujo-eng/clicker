@@ -6,6 +6,8 @@
 ![Languages Count](https://img.shields.io/github/languages/count/gabrielaraujo-eng/clicker)
 ![Code Size](https://img.shields.io/github/languages/code-size/gabrielaraujo-eng/clicker)
 ![Repository Size](https://img.shields.io/github/repo-size/gabrielaraujo-eng/clicker)
+![Link Checker](https://github.com/gabrielaraujo-eng/clicker/actions/workflows/link-checker.yml/badge.svg)
+![Deploy Status](https://github.com/gabrielaraujo-eng/clicker/actions/workflows/pages.yml/badge.svg)
 
 <p align="center">
   <a href="https://gabrielaraujo-eng.github.io/clicker/">
